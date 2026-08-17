@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Den tysta marginalen — The Silent Margin</title>
+<meta name="description" content="I 60 av Sveriges 290 kommuner var de röstberättigade utländska medborgare som stannade hemma fler än segermarginalen 2022. Öppen data, öppen metod.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0c0a; --paper:#f5f0e8; --gold:#c9a84c; --rust:#b85c38; --teal:#3a7d74;
+  --frame:2px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:'Cormorant Garamond',Georgia,serif; font-size:20px; line-height:1.55;
+}
+body::before{ /* grain */
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:3; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.frame{position:fixed; inset:14px; border:var(--frame) solid var(--gold); pointer-events:none; z-index:4}
+.frame::after{content:""; position:absolute; inset:7px; border:1px solid var(--gold); opacity:.6}
+.mono{font-family:'DM Mono',monospace}
+main{max-width:880px; margin:0 auto; padding:0 34px}
+section{padding:5.5rem 0; border-bottom:1px solid rgba(201,168,76,.45)}
+section:last-of-type{border-bottom:none}
+.eyebrow{font-family:'DM Mono',monospace; font-size:.68rem; letter-spacing:.45em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:1.2rem}
+h1,h2{font-weight:700; line-height:1.05}
+h2{font-size:2.1rem; margin-bottom:1.1rem}
+p{max-width:62ch}
+em{color:var(--rust)}
+a{color:var(--teal)}
+/* language toggle */
+.langbar{position:fixed; top:26px; right:30px; z-index:9}
+.langbar button{
+  font-family:'DM Mono',monospace; font-size:.72rem; letter-spacing:.15em;
+  background:none; border:1px solid var(--gold); color:var(--ink);
+  padding:.45rem .8rem; cursor:pointer
+}
+.langbar button[aria-pressed="true"]{background:var(--gold); color:var(--paper)}
+html[data-lang="sv"] [data-en]{display:none}
+html[data-lang="en"] [data-sv]{display:none}
+/* hero */
+.hero{min-height:92vh; display:flex; flex-direction:column; justify-content:center; text-align:center; border-bottom:1px solid rgba(201,168,76,.45)}
+.ballot{width:96px; height:96px; margin:0 auto 1.6rem}
+.big{font-size:clamp(7rem,24vw,15rem); font-weight:700; line-height:.9; color:var(--rust); font-variant-numeric:tabular-nums}
+.hero h1{font-size:clamp(1.5rem,4vw,2.3rem); max-width:22ch; margin:1rem auto 0}
+.hero .sub{font-family:'DM Mono',monospace; font-size:.8rem; color:var(--teal); margin-top:1.6rem; letter-spacing:.08em}
+/* steps */
+.steps{display:grid; gap:1.4rem; margin-top:2.2rem}
+.step{border:1px solid var(--gold); padding:1.4rem 1.6rem}
+.step .n{font-family:'DM Mono',monospace; color:var(--gold); font-size:.75rem; letter-spacing:.3em}
+.step h3{font-size:1.35rem; margin:.3rem 0 .35rem}
+.step p{font-size:1.02rem}
+/* margin bar — the signature */
+.viz{margin-top:2.4rem}
+.viz .row{margin-bottom:2rem}
+.viz .lbl{font-family:'DM Mono',monospace; font-size:.75rem; letter-spacing:.12em; margin-bottom:.5rem; display:flex; justify-content:space-between}
+.bar{height:52px; border:1px solid var(--gold); position:relative; overflow:hidden}
+.fill{position:absolute; inset:0 auto 0 0; width:0; transition:width 1.6s cubic-bezier(.25,.7,.3,1)}
+.fill.gold{background:var(--gold)} .fill.rust{background:var(--rust)}
+.viz .cap{font-size:1.02rem; margin-top:1.2rem; font-style:italic}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .fill{transition:none}
+}
+/* table */
+.searchwrap{margin-top:2rem}
+input[type="search"]{
+  width:100%; font-family:'DM Mono',monospace; font-size:1rem;
+  padding:.9rem 1rem; background:transparent; border:1px solid var(--gold); color:var(--ink)
+}
+input[type="search"]:focus{outline:2px solid var(--teal); outline-offset:2px}
+table{width:100%; border-collapse:collapse; margin-top:1.4rem; font-family:'DM Mono',monospace; font-size:.82rem}
+th{ text-align:left; font-weight:500; color:var(--gold); letter-spacing:.1em; text-transform:uppercase; font-size:.66rem; padding:.6rem .5rem; border-bottom:1px solid var(--gold)}
+td{padding:.55rem .5rem; border-bottom:1px solid rgba(201,168,76,.3)}
+td.num{text-align:right; font-variant-numeric:tabular-nums}
+tr.hit td:first-child{color:var(--rust); font-weight:500}
+.note{font-family:'DM Mono',monospace; font-size:.72rem; color:var(--ink); opacity:.65; margin-top:1rem}
+/* neutral + method */
+.quiet{background:rgba(58,125,116,.07); border-left:3px solid var(--teal); padding:1.3rem 1.6rem; margin-top:1.6rem}
+.method li{margin:.5rem 0 .5rem 1.2rem; font-size:1.02rem}
+/* cta */
+.cta{text-align:center}
+.cta .go{
+  display:inline-block; font-family:'DM Mono',monospace; letter-spacing:.15em; font-size:.85rem;
+  border:1px solid var(--ink); padding:1rem 2rem; color:var(--ink); text-decoration:none; margin-top:1.6rem
+}
+.cta .go:hover{background:var(--ink); color:var(--paper)}
+footer{padding:3rem 0 4rem; text-align:center; font-family:'DM Mono',monospace; font-size:.72rem; opacity:.75}
+footer a{margin:0 .6rem}
+</style>
+</head>
+<body>
+<div class="frame" aria-hidden="true"></div>
+<div class="langbar">
+  <button id="btn-sv" aria-pressed="true" onclick="setLang('sv')">SV</button>
+  <button id="btn-en" aria-pressed="false" onclick="setLang('en')">EN</button>
+</div>
+
+<main>
+<section class="hero">
+  <svg class="ballot" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="42" fill="none" stroke="#c9a84c" stroke-width="4" stroke-dasharray="245 20" stroke-linecap="round" transform="rotate(-8 50 50)"/>
+    <path d="M32 32 Q50 50 68 68 M68 32 Q50 50 32 68" stroke="#b85c38" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </svg>
+  <span class="eyebrow" data-sv>Sverige · Kommunvalet 2022 · Öppen data</span>
+  <span class="eyebrow" data-en>Sweden · 2022 municipal elections · Open data</span>
+  <div class="big" id="counter">60</div>
+  <h1 data-sv>kommuner avgjordes med mindre marginal än antalet röstberättigade utländska medborgare som stannade hemma</h1>
+  <h1 data-en>municipalities were decided by fewer votes than the number of eligible foreign citizens who stayed home</h1>
+  <p class="sub" data-sv>en av fem. räknat konservativt. bläddra ner ↓</p>
+  <p class="sub" data-en>one in five. counted conservatively. scroll ↓</p>
+</section>
+
+<section>
+  <span class="eyebrow" data-sv>Vad betyder det?</span>
+  <span class="eyebrow" data-en>What does it mean?</span>
+  <h2 data-sv>Tre siffror per kommun</h2>
+  <h2 data-en>Three numbers per municipality</h2>
+  <div class="steps">
+    <div class="step">
+      <span class="n">01</span>
+      <h3 data-sv>Vilka fick rösta</h3><h3 data-en>Who could vote</h3>
+      <p data-sv>I kommunval röstar fler än svenska medborgare: EU-, norska och isländska medborgare direkt, alla andra efter tre års folkbokföring. Skillnaden mellan röstlängderna visar gruppens storlek, kommun för kommun.</p>
+      <p data-en>Municipal elections include more than Swedish citizens: EU, Norwegian and Icelandic citizens immediately, everyone else after three years of registration. The difference between the electoral rolls reveals the group's size, per municipality.</p>
+    </div>
+    <div class="step">
+      <span class="n">02</span>
+      <h3 data-sv>Vilka stannade hemma</h3><h3 data-en>Who stayed home</h3>
+      <p data-sv>Gruppens valdeltagande är knappt 40 procent enligt SCB, jämfört med 84 procent i riksdagsvalet. De flesta som avstår vet inte ens att de står i röstlängden.</p>
+      <p data-en>The group's turnout is just under 40 percent per Statistics Sweden, against 84 percent in the parliamentary election. Most who abstain don't even know they're on the roll.</p>
+    </div>
+    <div class="step">
+      <span class="n">03</span>
+      <h3 data-sv>Hur nära det var</h3><h3 data-en>How close it was</h3>
+      <p data-sv>Segermarginalen är avståndet i röster mellan de två största partierna i kommunfullmäktige. I 98 kommuner var gruppen större än marginalen. Enbart soffliggarna: större i uppskattningsvis 60.</p>
+      <p data-en>The victory margin is the vote gap between the two largest parties in the municipal council. In 98 municipalities the group exceeded the margin. The non-voters alone: larger in an estimated 60.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow" data-sv>Ett verkligt exempel · Södertälje</span>
+  <span class="eyebrow" data-en>A real example · Södertälje</span>
+  <h2 data-sv>Marginalen mot de tysta</h2>
+  <h2 data-en>The margin versus the silent</h2>
+  <div class="viz" id="viz">
+    <div class="row">
+      <div class="lbl"><span data-sv>SEGERMARGINAL (S − M, 2022)</span><span data-en>VICTORY MARGIN (S − M, 2022)</span><span>5 682</span></div>
+      <div class="bar"><div class="fill rust" data-w="54.6%"></div></div>
+    </div>
+    <div class="row">
+      <div class="lbl"><span data-sv>RÖSTBERÄTTIGADE ENDAST I KOMMUNVAL</span><span data-en>ELIGIBLE ONLY IN THE MUNICIPAL ELECTION</span><span>10 401</span></div>
+      <div class="bar"><div class="fill gold" data-w="100%"></div></div>
+    </div>
+    <p class="cap" data-sv>De som stannade hemma, cirka 6 200 personer, var fler än marginalen som avgjorde vem som styr Södertälje.</p>
+    <p class="cap" data-en>Those who stayed home, roughly 6,200 people, outnumbered the margin that decided who governs Södertälje.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow" data-sv>Sök din kommun</span>
+  <span class="eyebrow" data-en>Find your municipality</span>
+  <h2 data-sv>Alla 290, öppet och rått</h2>
+  <h2 data-en>All 290, open and raw</h2>
+  <div class="searchwrap">
+    <input type="search" id="q" placeholder="Skriv kommunens namn…" aria-label="Sök kommun">
+    <table aria-live="polite">
+      <thead><tr>
+        <th data-sv>Kommun</th><th data-en>Municipality</th>
+        <th data-sv class="num">Grupp</th><th data-en class="num">Group</th>
+        <th data-sv class="num">Marginal</th><th data-en class="num">Margin</th>
+        <th data-sv class="num">Soffliggare*</th><th data-en class="num">Stayed home*</th>
+      </tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="note" data-sv>* uppskattning: 60 % av gruppen, baserat på SCB:s nationella valdeltagande för gruppen (~40 %). Rödmarkerad kommun: soffliggarna översteg marginalen. Data laddas från silent_margin_290.csv i samma mapp.</p>
+    <p class="note" data-en>* estimate: 60% of the group, based on SCB's national group turnout (~40%). Red municipality: the stayed-home exceeded the margin. Data loads from silent_margin_290.csv in the same folder.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow" data-sv>Är detta politik?</span>
+  <span class="eyebrow" data-en>Is this political?</span>
+  <h2 data-sv>Nej. Det är aritmetik.</h2>
+  <h2 data-en>No. It's arithmetic.</h2>
+  <p data-sv>Analysen säger ingenting om hur någon skulle rösta, och tar inte ställning för något parti. Den säger en enda sak: <em>rösterna hade räckt för att spela roll.</em> Fler röstande stärker mandatet för varje vinnare, oavsett färg.</p>
+  <p data-en>The analysis says nothing about how anyone would vote, and favors no party. It says exactly one thing: <em>the votes were numerous enough to matter.</em> Higher turnout strengthens the mandate of every winner, whatever the color.</p>
+  <div class="quiet">
+    <p data-sv>SCB:s forskning visar att den starkaste enskilda faktorn för om en person röstar är om människor i deras närhet röstar. Att berätta för en kollega är, statistiskt, den mest effektiva valinsats som finns.</p>
+    <p data-en>SCB's research shows the strongest single predictor of whether a person votes is whether people close to them vote. Telling a colleague is, statistically, the most effective election intervention there is.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow" data-sv>Metod &amp; källor</span>
+  <span class="eyebrow" data-en>Method &amp; sources</span>
+  <h2 data-sv>Konservativt i varje steg</h2>
+  <h2 data-en>Conservative at every step</h2>
+  <ul class="method">
+    <li data-sv>Gruppens storlek = röstberättigade i kommunval minus riksdagsval, per kommun (Valmyndighetens röstlängdsstatistik). Underskattar gruppen något.</li>
+    <li data-en>Group size = eligible in municipal minus parliamentary election, per municipality (Election Authority roll statistics). Slightly underestimates the group.</li>
+    <li data-sv>Marginal = de två största partiernas röstskillnad i slutligt valresultat 2022.</li>
+    <li data-en>Margin = vote gap between the two largest parties in the final 2022 results.</li>
+    <li data-sv>Koden validerar sig själv mot ett handräknat facit (Södertälje) och vägrar skriva ut resultat som motsäger det.</li>
+    <li data-en>The code validates itself against a hand-verified answer key (Södertälje) and refuses to print results that contradict it.</li>
+  </ul>
+  <p style="margin-top:1.4rem">
+    <a href="https://github.com/shamathakur77/silent-margin" data-sv>Kod, data och metod på GitHub →</a>
+    <a href="https://github.com/shamathakur77/silent-margin" data-en>Code, data and method on GitHub →</a>
+  </p>
+  <p class="note" data-sv>Källor: Valmyndigheten (öppna data, källa angiven) · SCB valdeltagandeundersökningen</p>
+  <p class="note" data-en>Sources: Valmyndigheten (open data, attributed) · Statistics Sweden turnout survey</p>
+</section>
+
+<section class="cta">
+  <span class="eyebrow">13 · 09 · 2026</span>
+  <h2 data-sv>Får du rösta? Förmodligen.</h2>
+  <h2 data-en>Can you vote? Probably.</h2>
+  <p data-sv style="margin:0 auto">Ingen ansökan behövs. Står du i folkbokföringen och uppfyller kraven är du redan med i röstlängden, och röstkortet kommer med posten.</p>
+  <p data-en style="margin:0 auto">No application needed. If you're registered and eligible, you're already on the electoral roll, and your voting card arrives by post.</p>
+  <a class="go" href="https://www.val.se/sa-rostar-du/din-rostratt-och-ditt-rostkort/rostratt-for-dig-som-bor-i-sverige" target="_blank" rel="noopener">
+    <span data-sv>KOLLA DIN RÖSTRÄTT PÅ VAL.SE</span><span data-en>CHECK YOUR ELIGIBILITY AT VAL.SE</span>
+  </a>
+</section>
+</main>
+
+<footer>
+  <span data-sv>byggd av Shama Thakur · fritt att dela</span>
+  <span data-en>built by Shama Thakur · free to share</span><br><br>
+  <a href="https://www.linkedin.com/in/shama-t-b7250632" target="_blank" rel="noopener">LinkedIn</a>
+  <a href="https://github.com/shamathakur77/silent-margin" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://ko-fi.com/shamathakur" target="_blank" rel="noopener">Ko-fi</a>
+</footer>
+
+<script>
+function setLang(l){
+  document.documentElement.setAttribute('data-lang', l);
+  document.documentElement.setAttribute('lang', l);
+  document.getElementById('btn-sv').setAttribute('aria-pressed', l==='sv');
+  document.getElementById('btn-en').setAttribute('aria-pressed', l==='en');
+}
+document.documentElement.setAttribute('data-lang','sv');
+
+/* signature: margin bars fill on scroll */
+const io = new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    e.target.querySelectorAll('.fill').forEach(f=>f.style.width=f.dataset.w);
+    io.unobserve(e.target);
+  }});
+},{threshold:.4});
+io.observe(document.getElementById('viz'));
+
+/* kommun table from CSV (same folder). Fallback: verified pilots. */
+const fallback=[
+ {kommun:'Södertälje',grp:10401,marg:5682,silent:6241},
+ {kommun:'Botkyrka',grp:9223,marg:8083,silent:5534},
+ {kommun:'Stockholm',grp:45300,marg:67953,silent:27180}
+];
+const nf=new Intl.NumberFormat('sv-SE');
+let DATA=[];
+function render(rows){
+  const tb=document.getElementById('rows');
+  tb.innerHTML=rows.slice(0,15).map(r=>
+    `<tr class="${r.silent>r.marg?'hit':''}"><td>${r.kommun}</td>`+
+    `<td class="num">${nf.format(r.grp)}</td>`+
+    `<td class="num">${nf.format(r.marg)}</td>`+
+    `<td class="num">${nf.format(Math.round(r.silent))}</td></tr>`).join('');
+}
+function hook(){
+  document.getElementById('q').addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase();
+    render(q?DATA.filter(r=>r.kommun.toLowerCase().includes(q)):DATA);
+  });
+}
+fetch('silent_margin_290.csv').then(r=>{if(!r.ok)throw 0;return r.text()}).then(txt=>{
+  const lines=txt.trim().split(/\r?\n/);
+  const h=lines[0].split(',').map(s=>s.trim().toLowerCase());
+  const i={k:h.indexOf('kommun'),g:h.indexOf('kf_only'),m:h.indexOf('margin'),s:h.indexOf('silent')};
+  if(i.k<0||i.g<0||i.m<0) throw 0;
+  DATA=lines.slice(1).map(l=>{const c=l.split(',');
+    return {kommun:c[i.k]||c[0],grp:+c[i.g],marg:+c[i.m],silent:i.s>=0?+c[i.s]:+c[i.g]*0.6};
+  }).filter(r=>r.kommun&&isFinite(r.marg)).sort((a,b)=>(b.silent-b.marg)-(a.silent-a.marg));
+  render(DATA); hook();
+}).catch(()=>{DATA=fallback; render(DATA); hook();});
+</script>
+</body>
+</html>
